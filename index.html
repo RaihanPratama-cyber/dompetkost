@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="DompetKost helps Indonesian boarding-house students plan a monthly allowance, track spending, stay inside budgets, and save for a goal. No account, no server, data stays in your browser.">
+<title>DompetKost: Student Budget Planner</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="site-header">
+  <div class="wrap">
+    <div>
+      <h1>DompetKost</h1>
+      <p class="tagline">A monthly budget planner for boarding-house students. Know where every rupiah goes, before the money runs out.</p>
+    </div>
+    <p class="header-note">No account. No server. Your data stays in this browser.</p>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="toolbar" aria-label="Month and data tools">
+    <div class="month-nav">
+      <button type="button" id="prevMonth" aria-label="Previous month">&larr;</button>
+      <h2 id="monthLabel" aria-live="polite">December 2026</h2>
+      <button type="button" id="nextMonth" aria-label="Next month">&rarr;</button>
+    </div>
+    <div class="data-tools">
+      <button type="button" id="seedBtn">Load demo data</button>
+      <button type="button" id="exportBtn">Export JSON</button>
+      <button type="button" id="importBtn">Import JSON</button>
+      <input type="file" id="importFile" accept="application/json,.json" hidden>
+      <button type="button" id="resetBtn" class="danger">Reset all data</button>
+    </div>
+  </section>
+
+  <section class="summary" aria-label="Monthly summary" aria-live="polite">
+    <article class="card">
+      <h3>Income</h3>
+      <p class="big" id="sumIncome">Rp 0</p>
+      <p class="sub" id="sumIncomeCount">0 entries</p>
+    </article>
+    <article class="card">
+      <h3>Expenses</h3>
+      <p class="big" id="sumExpense">Rp 0</p>
+      <p class="sub" id="sumExpenseCount">0 entries</p>
+    </article>
+    <article class="card">
+      <h3>Balance left</h3>
+      <p class="big" id="sumBalance">Rp 0</p>
+      <p class="sub" id="sumBalanceNote">of this month's income</p>
+    </article>
+    <article class="card highlight">
+      <h3>Money lasts</h3>
+      <p class="big" id="sumDays">—</p>
+      <p class="sub" id="sumDaysNote">at your current daily spending</p>
+    </article>
+  </section>
+
+  <div class="grid">
+    <section class="card form-card" aria-labelledby="formTitle">
+      <h2 id="formTitle">Add a transaction</h2>
+      <form id="txForm" novalidate>
+        <fieldset>
+          <legend>Type</legend>
+          <label class="radio"><input type="radio" name="type" value="expense" checked> Expense</label>
+          <label class="radio"><input type="radio" name="type" value="income"> Income</label>
+        </fieldset>
+        <label for="amount">Amount (Rp)</label>
+        <input type="number" id="amount" name="amount" min="1" step="1" inputmode="numeric" required placeholder="e.g. 25000">
+        <label for="category">Category</label>
+        <select id="category" name="category"></select>
+        <label for="date">Date</label>
+        <input type="date" id="date" name="date" required>
+        <label for="note">Note <span class="optional">(optional, max 120 characters)</span></label>
+        <input type="text" id="note" name="note" maxlength="120" placeholder="e.g. Lunch at warung">
+        <p class="form-error" id="formError" role="alert" hidden></p>
+        <div class="form-actions">
+          <button type="submit" id="submitBtn" class="primary">Add transaction</button>
+          <button type="button" id="cancelEditBtn" hidden>Cancel edit</button>
+        </div>
+      </form>
+    </section>
+
+    <section class="card" aria-labelledby="budgetTitle">
+      <h2 id="budgetTitle">Monthly budgets</h2>
+      <p class="hint">Set a monthly limit per category. The bar turns red when spending passes the limit.</p>
+      <ul id="budgetList" class="budget-list"></ul>
+      <form id="budgetForm" class="budget-form">
+        <label for="budgetCategory">Category</label>
+        <select id="budgetCategory"></select>
+        <label for="budgetLimit">Monthly limit (Rp, 0 removes it)</label>
+        <input type="number" id="budgetLimit" min="0" step="1" inputmode="numeric" placeholder="e.g. 600000">
+        <button type="submit" class="primary">Save budget</button>
+        <p class="form-error" id="budgetError" role="alert" hidden></p>
+      </form>
+    </section>
+  </div>
+
+  <div class="grid">
+    <section class="card" aria-labelledby="goalTitle">
+      <h2 id="goalTitle">Savings goal</h2>
+      <div id="goalEmpty">
+        <p class="hint">Set one savings goal, for example a new laptop or next semester's fees.</p>
+        <form id="goalForm">
+          <label for="goalName">Goal name</label>
+          <input type="text" id="goalName" maxlength="60" placeholder="e.g. New laptop fund" required>
+          <label for="goalTarget">Target amount (Rp)</label>
+          <input type="number" id="goalTarget" min="1" step="1" inputmode="numeric" placeholder="e.g. 3000000" required>
+          <label for="goalSaved">Already saved (Rp)</label>
+          <input type="number" id="goalSaved" min="0" step="1" inputmode="numeric" value="0">
+          <button type="submit" class="primary">Save goal</button>
+          <p class="form-error" id="goalError" role="alert" hidden></p>
+        </form>
+      </div>
+      <div id="goalView" hidden>
+        <p class="goal-name" id="goalNameView"></p>
+        <div class="bar" role="progressbar" id="goalBar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-label="Savings goal progress">
+          <span class="bar-fill"></span>
+        </div>
+        <p class="sub" id="goalDetail"></p>
+        <button type="button" id="goalEditBtn">Edit goal</button>
+      </div>
+    </section>
+
+    <section class="card" aria-labelledby="chartTitle">
+      <h2 id="chartTitle">Where the money goes</h2>
+      <canvas id="donut" width="320" height="240" role="img" aria-label="Donut chart of this month's spending by category"></canvas>
+      <ul id="chartLegend" class="legend"></ul>
+      <p class="hint" id="chartEmpty" hidden>No expenses recorded this month yet.</p>
+    </section>
+  </div>
+
+  <section class="card" aria-labelledby="trendTitle">
+    <h2 id="trendTitle">Spending trend, last 6 months</h2>
+    <canvas id="trend" width="640" height="220" role="img" aria-label="Bar chart of monthly spending for the last six months"></canvas>
+    <p class="hint" id="trendEmpty" hidden>No spending recorded in the last six months.</p>
+  </section>
+
+  <section class="card" aria-labelledby="listTitle">
+    <h2 id="listTitle">Transactions</h2>
+    <div class="filters">
+      <label for="filterType">Type
+        <select id="filterType">
+          <option value="all">All</option>
+          <option value="income">Income</option>
+          <option value="expense">Expense</option>
+        </select>
+      </label>
+      <label for="filterCategory">Category
+        <select id="filterCategory"><option value="all">All</option></select>
+      </label>
+      <label for="filterSearch">Search notes
+        <input type="search" id="filterSearch" placeholder="e.g. lunch">
+      </label>
+    </div>
+    <ul id="txList" class="tx-list"></ul>
+    <p class="hint" id="listEmpty" hidden>No transactions match this month and filter.</p>
+  </section>
+</main>
+
+<footer class="wrap">
+  <p>DompetKost 1.0, built for students who live on a fixed monthly allowance. Data is stored only in your browser's local storage; nothing is uploaded anywhere. Currency: Indonesian rupiah (Rp).</p>
+  <p>Built with AI coding tools (Muse) for the TechArenaX Vibe Coding Challenge, Season 01. Theme: Empower People. Category: Career &amp; Work Productivity.</p>
+</footer>
+
+<script type="module" src="app.js"></script>
+</body>
+</html>

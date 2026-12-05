@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DompetKost: Demo Presentation (TechArenaX Season 01)</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: #1d2b33; background: #f7f9fa; }
+  .deck { max-width: 860px; margin: 0 auto; padding: 24px 20px 40px; }
+  .slide { background: #fff; border: 1px solid #dfe6ea; border-radius: 12px; padding: 36px 40px; margin-bottom: 24px; min-height: 420px; }
+  .slide h1 { font-size: 2.1rem; margin: 0 0 8px; letter-spacing: -0.02em; }
+  .slide h2 { font-size: 1.5rem; margin: 0 0 14px; }
+  .kicker { text-transform: uppercase; letter-spacing: 0.08em; font-size: 0.8rem; color: #5b6b76; margin: 0 0 10px; }
+  p, li { font-size: 1.05rem; line-height: 1.6; }
+  .muted { color: #5b6b76; }
+  .big-num { font-size: 2.6rem; font-weight: 700; color: #1f6f8b; margin: 8px 0 0; }
+  .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+  .stat { border-top: 3px solid #1f6f8b; padding-top: 10px; }
+  .stat p { margin: 0; }
+  .nav { position: sticky; bottom: 16px; display: flex; justify-content: space-between; align-items: center; background: #fff; border: 1px solid #dfe6ea; border-radius: 10px; padding: 10px 16px; }
+  a { color: #1f6f8b; }
+  code { background: #eef3f4; padding: 2px 6px; border-radius: 5px; font-size: 0.92em; }
+  .shot { border: 1px solid #dfe6ea; border-radius: 8px; padding: 14px 16px; background: #f7f9fa; font-size: 0.95rem; }
+  @media (max-width: 640px) { .slide { padding: 24px; min-height: 0; } .cols { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<div class="deck">
+
+  <section class="slide" id="s1">
+    <p class="kicker">TechArenaX Vibe Coding Challenge, Season 01</p>
+    <h1>DompetKost</h1>
+    <p>A monthly budget planner for boarding-house students.</p>
+    <p class="muted">Theme: Empower People &nbsp;·&nbsp; Category: Career &amp; Work Productivity<br>
+    Built by Raihan Pratama (Politeknik Caltex Riau) with AI coding tools.</p>
+    <p><a href="../index.html">Open the live app &rarr;</a></p>
+  </section>
+
+  <section class="slide" id="s2">
+    <p class="kicker">01 · The problem</p>
+    <h2>Allowance day feels rich. Day 20 feels broke.</h2>
+    <p>Millions of Indonesian students live in rented kost rooms on a fixed monthly allowance from their parents. The money arrives once a month, but spending is daily and invisible: food, transport, data, photocopies. Most students only discover they are out of money when the money is already gone.</p>
+    <p>Existing budgeting apps ask for accounts, bank connections, or subscriptions. A student with Rp 1.500.000 a month needs something simpler: open it, type what you spent, see how many days your money will last.</p>
+  </section>
+
+  <section class="slide" id="s3">
+    <p class="kicker">02 · Who it helps</p>
+    <h2>Students on a fixed allowance</h2>
+    <div class="cols">
+      <div class="stat"><p class="big-num">Rp 1,5 jt</p><p class="muted">a typical monthly allowance for a boarding student in Pekanbaru</p></div>
+      <div class="stat"><p class="big-num">0</p><p class="muted">accounts, logins, or fees needed to use DompetKost</p></div>
+    </div>
+    <p>Secondary users: any young worker or freelancer paid monthly who wants the same answer: how long will this money last?</p>
+  </section>
+
+  <section class="slide" id="s4">
+    <p class="kicker">03 · The workflow (2 minutes)</p>
+    <h2>Four steps, no learning curve</h2>
+    <ol>
+      <li><strong>See the month:</strong> income, expenses, balance, and a "money lasts X days" forecast on one screen.</li>
+      <li><strong>Add a transaction:</strong> type, amount, category, date, note. One form, ten seconds.</li>
+      <li><strong>Stay inside budgets:</strong> set a monthly limit per category; the bar turns red when spending passes it.</li>
+      <li><strong>Save for a goal:</strong> one savings goal with a progress bar, plus export/import so data is never trapped.</li>
+    </ol>
+    <p class="shot">Try it: press "Load demo data" in the app for a realistic December 2026 month, then add your own expense and watch the forecast move.</p>
+  </section>
+
+  <section class="slide" id="s5">
+    <p class="kicker">04 · Features</p>
+    <h2>Everything a student needs, nothing they don't</h2>
+    <ul>
+      <li>Monthly dashboard: income, expenses, balance, days-of-money-left forecast</li>
+      <li>Full transaction history with edit, delete, filter, and search</li>
+      <li>Per-category monthly budgets with over-budget warnings</li>
+      <li>One savings goal with progress tracking</li>
+      <li>Donut chart of spending by category + 6-month spending trend</li>
+      <li>Data stays in the browser (localStorage); JSON export/import; demo data included</li>
+      <li>Responsive and accessible: labels on every input, keyboard navigation, clear focus states</li>
+    </ul>
+  </section>
+
+  <section class="slide" id="s6">
+    <p class="kicker">05 · How it was built</p>
+    <h2>Small, honest, testable</h2>
+    <p><strong>Stack:</strong> plain HTML, CSS, and JavaScript. No framework, no build step, no server, no database, no tracking. The app is a static site, so it runs anywhere, including offline after first load.</p>
+    <p><strong>Quality:</strong> all money logic lives in one pure module (<code>src/logic.js</code>) covered by 27 unit tests (<code>npm test</code>, Node's built-in runner, 27/27 passing). The UI is thin wiring over that module.</p>
+    <p><strong>AI tools used:</strong> Muse (Meta's AI assistant) for code generation, review, and tests, with human direction, testing, and verification by the builder.</p>
+  </section>
+
+  <section class="slide" id="s7">
+    <p class="kicker">06 · Links</p>
+    <h2>Try it yourself</h2>
+    <p><strong>Live demo:</strong> <a href="../index.html">DompetKost app</a> (deployed URL in the submission form)<br>
+    <strong>Source code:</strong> GitHub repository linked in the submission form<br>
+    <strong>Contact:</strong> Raihan Pratama, Politeknik Caltex Riau, reretm06@gmail.com</p>
+    <p class="muted">Thank you. DompetKost: know where every rupiah goes, before the money runs out.</p>
+  </section>
+
+  <nav class="nav" aria-label="Presentation navigation">
+    <span class="muted">DompetKost, 7 slides · use ↓ or scroll</span>
+    <span><a href="#s1">Start</a> · <a href="../index.html">Open the app</a></span>
+  </nav>
+
+</div>
+</body>
+</html>
